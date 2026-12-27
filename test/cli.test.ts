@@ -8,7 +8,12 @@ import { CURRENT_DATA, fromRepo, OLD_DATA } from "./helpers.ts";
 function tzstale(args: string[], env: Record<string, string> = {}) {
   return spawnSync(process.execPath, [fromRepo("src/cli.ts"), ...args], {
     encoding: "utf8",
-    env: { ...process.env, FORCE_COLOR: "", NO_COLOR: "", ...env },
+    env: {
+      ...process.env,
+      FORCE_COLOR: undefined,
+      NO_COLOR: undefined,
+      ...env,
+    },
   });
 }
 
