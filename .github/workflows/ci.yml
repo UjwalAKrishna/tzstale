@@ -109,6 +109,12 @@ jobs:
           status=0
           node dist/cli.js --target postgres || status=$?
           test "$status" -eq 1
+      - name: Check the zoneinfo files copied out of the old container
+        run: |
+          docker cp "${{ job.services.old.id }}:/usr/share/zoneinfo" "$RUNNER_TEMP/zoneinfo"
+          status=0
+          node dist/cli.js --target "zoneinfo=$RUNNER_TEMP/zoneinfo" || status=$?
+          test "$status" -eq 1
 
   table:
     name: expectation table against IANA sources
