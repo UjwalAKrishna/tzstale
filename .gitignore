@@ -30,6 +30,3 @@ desktop.ini
 *.swo
 *~
 
-# Session logs and exports can hold client data
-*.jsonl
-*.har
