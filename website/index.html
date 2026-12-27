@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tzstale: find runtimes with old time zone rules</title>
+<meta name="description" content="Finds runtimes that still use old time zone rules. Asks Node.js, Python, Java, zoneinfo files and PostgreSQL about the 2025 and 2026 clock changes.">
+<link rel="canonical" href="https://tzstale.pages.dev/">
+<meta name="theme-color" content="#05070a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf8f4" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="tzstale: find runtimes with old time zone rules">
+<meta property="og:description" content="Finds runtimes that still use old time zone rules. Asks Node.js, Python, Java, zoneinfo files and PostgreSQL about the 2025 and 2026 clock changes.">
+<meta property="og:url" content="https://tzstale.pages.dev/">
+<meta property="og:image" content="https://tzstale.pages.dev/og-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="tzstale listing the zones that time zone files from December 2025 get wrong">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tzstale: find runtimes with old time zone rules">
+<meta name="twitter:description" content="Finds runtimes that still use old time zone rules. Asks Node.js, Python, Java, zoneinfo files and PostgreSQL about the 2025 and 2026 clock changes.">
+<meta name="twitter:image" content="https://tzstale.pages.dev/og-preview.png">
+<link rel="icon" href="favicon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="terminal-player.css?v=1">
+<link rel="stylesheet" href="styles.css?v=1">
+<script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="backdrop" aria-hidden="true"><i class="grid"></i><i class="glow one"></i><i class="glow two"></i><i class="glow three"></i></div>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg?v=1" alt="tzstale" width="131" height="36"></a>
+    <nav aria-label="Primary">
+      <a href="#clock-section">Problem</a>
+      <a href="#rules">Table</a>
+      <a href="#install">Use it</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-gh" href="https://github.com/UjwalAKrishna/tzstale">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>Rule changes through tzdb 2026f</p>
+    <h1 id="hero-title">Which of your runtimes is <span class="grad">an hour off?</span></h1>
+    <p class="lede">Clock rules changed in Canada, Morocco and Cuba in 2026. Every runtime has its own copy of them. tzstale asks each one and shows which copies are old.</p>
+    <div class="ring pill">
+      <div class="command">
+        <span class="dollar" aria-hidden="true">$</span>
+        <pre tabindex="0"><code id="hero-command">npx tzstale</code></pre>
+        <button type="button" class="copy" data-copy="hero-command" aria-label="Copy the command">Copy</button>
+      </div>
+    </div>
+    <p class="actions">
+      <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/tzstale">View on GitHub</a>
+      <a class="button magnetic" href="#demo">Watch the demo</a>
+    </p>
+    <p class="note">Node.js 22 or later. No runtime dependencies. MIT licence.</p>
+
+    <div id="replay" class="stage">
+      <h2 class="visually-hidden">Replay of the real output</h2>
+      <div class="tilt">
+        <div id="terminal">
+          <p class="fallback">The interactive replay needs JavaScript. The examples below show the same output.</p>
+        </div>
+      </div>
+      <p class="stage-note">Captured by running the CLI on a Windows machine and on zone files from tzdb 2025c. Pick a scene.</p>
+    </div>
+  </section>
+
+  <section id="clock-section" class="wrap section" aria-labelledby="clock-title">
+    <div class="head" data-reveal>
+      <p class="kicker">The problem</p>
+      <h2 id="clock-title">One instant, two answers</h2>
+      <p>Old time zone data does not fail. It gives a normal-looking time that is one hour wrong, and only in some places. Pick one.</p>
+    </div>
+    <div class="clock glass" id="clock" data-reveal>
+      <svg class="dial" viewBox="0 0 420 420" aria-hidden="true">
+        <circle class="face-glow" cx="210" cy="210" r="196"/>
+        <circle class="face" cx="210" cy="210" r="192"/>
+        <path class="ticks" d="M210.0 42.0L210.0 30.0M294.0 64.5L300.0 54.1M355.5 126.0L365.9 120.0M378.0 210.0L390.0 210.0M355.5 294.0L365.9 300.0M294.0 355.5L300.0 365.9M210.0 378.0L210.0 390.0M126.0 355.5L120.0 365.9M64.5 294.0L54.1 300.0M42.0 210.0L30.0 210.0M64.5 126.0L54.1 120.0M126.0 64.5L120.0 54.1"/>
+        <text x="210" y="66">12</text><text x="354" y="217">3</text><text x="210" y="368">6</text><text x="66" y="217">9</text>
+        <path class="wedge" d="M210 210V98A112 112 0 0 1 266.0 113.0Z"/>
+        <path class="hand minute" d="M210 210V74"/>
+        <path class="hand old" d="M210 210V100"/>
+        <path class="hand current" d="M210 210V104"/>
+        <circle class="pin" cx="210" cy="210" r="9"/>
+      </svg>
+      <div>
+        <p class="instant">Local time in <code id="clock-zone">America/Vancouver</code> at <span id="clock-instant">2026-12-01 12:00 UTC</span></p>
+        <dl class="answers" aria-live="polite">
+          <div class="was"><dt>Old rules</dt><dd><span id="clock-old">04:00</span><small id="clock-old-offset">UTC-08:00</small></dd></div>
+          <div><dt>Current rules</dt><dd><span id="clock-current">05:00</span><small id="clock-current-offset">UTC-07:00</small></dd></div>
+        </dl>
+        <div class="zones" role="group" aria-label="Place">
+          <button type="button" class="zone" aria-pressed="true" data-label="America/Vancouver" data-at="2026-12-01T12:00:00Z" data-old="-08:00" data-current="-07:00">British Columbia</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="America/Edmonton" data-at="2026-12-01T12:00:00Z" data-old="-07:00" data-current="-06:00">Alberta</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="America/Inuvik" data-at="2026-12-01T12:00:00Z" data-old="-07:00" data-current="-06:00">Northwest Territories</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="America/Winnipeg" data-at="2026-12-01T12:00:00Z" data-old="-06:00" data-current="-05:00">Manitoba</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="America/Havana" data-at="2026-12-01T12:00:00Z" data-old="-05:00" data-current="-04:00">Cuba</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="Africa/Casablanca" data-at="2026-12-01T12:00:00Z" data-old="+01:00" data-current="+00:00">Morocco</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="Europe/Chisinau" data-at="2026-03-29T00:30:00Z" data-old="+03:00" data-current="+02:00">Moldova</button>
+          <button type="button" class="zone" aria-pressed="false" data-label="America/Asuncion" data-at="2025-07-01T12:00:00Z" data-old="-04:00" data-current="-03:00">Paraguay</button>
+        </div>
+        <p class="small">Old rules: tzdb 2025c, and 2024b for Paraguay. Current rules: tzdb 2026f.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="wrap section" aria-labelledby="features-title">
+    <div class="head" data-reveal>
+      <p class="kicker">What it asks</p>
+      <h2 id="features-title">Five places the rules hide</h2>
+    </div>
+    <div class="bento">
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 7.5v9L12 21l7.5-4.5v-9z"/><path d="M9 10v4.5M15 10c-3 0-3 2 0 2s3 2.500 0 2.500"/></svg>
+        <h3>Node.js</h3>
+        <p>Runs a short script that uses <code>Intl</code>, so the answer comes from the ICU data that this Node.js really loads.</p>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v7H8zM8 11v9h8v-5"/><path d="M11 7h.01M13 17h.01"/></svg>
+        <h3>Python</h3>
+        <p>Uses <code>zoneinfo</code> and says where the data came from: the system, or the <code>tzdata</code> package.</p>
+      </article>
+      <article class="card span2" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/><path d="M16 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3"/></svg>
+        <h3>Java</h3>
+        <p>Reads <code>tzdb.dat</code>, the file <code>java.time</code> loads. A JRE without a compiler is enough.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v4l2.500 1.500"/></svg>
+        <h3>System zoneinfo</h3>
+        <p>Reads the compiled files under <code>/usr/share/zoneinfo</code>, or any directory you name. That includes files copied out of a container.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>
+        <h3>PostgreSQL</h3>
+        <p>Sends one <code>SELECT</code> through <code>psql</code> with your usual connection settings. Skipped when no server answers.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        <h3>Offsets, not version numbers</h3>
+        <p>The verdict comes from the answers a runtime gives. The version it reports is shown, but a current-looking version with a wrong offset is still stale.</p>
+      </article>
+      <article class="card span3" data-reveal>
+        <svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        <h3>Left out on purpose</h3>
+        <p>It does not look inside libraries with their own data, such as pytz or chrono-tz, or at the Windows registry. It reports and changes nothing.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="rules" class="wrap section" aria-labelledby="rules-title">
+    <div class="head" data-reveal>
+      <p class="kicker">The table</p>
+      <h2 id="rules-title">Every row has a source</h2>
+      <p>Taken from the <a href="https://data.iana.org/time-zones/tzdb/NEWS">IANA release notes</a>, read on 2026-12-28. CI looks up each quote there and checks each offset against the tzdata releases before and after the change.</p>
+    </div>
+    <div class="glass rules" data-reveal tabindex="0" role="region" aria-label="Rule changes">
+      <table>
+        <thead><tr><th scope="col">tzdb</th><th scope="col">Released</th><th scope="col">Place</th><th scope="col">Rule</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>2025a</code></th><td>2025-01-15</td><td>Paraguay</td><td>-03 all year</td></tr>
+          <tr><th scope="row"><code>2025b</code></th><td>2025-03-22</td><td>Aysén, Chile</td><td>New zone <code>America/Coyhaique</code>, -03 all year</td></tr>
+          <tr><th scope="row"><code>2026a</code></th><td>2026-03-01</td><td>Moldova</td><td>Switches at EU times</td></tr>
+          <tr><th scope="row"><code>2026b</code></th><td>2026-04-22</td><td>British Columbia</td><td>-07 all year</td></tr>
+          <tr><th scope="row"><code>2026c</code></th><td>2026-07-08</td><td>Alberta</td><td>-06 all year</td></tr>
+          <tr><th scope="row"><code>2026c</code></th><td>2026-07-08</td><td>Morocco, Western Sahara</td><td>+00 all year since 2026-09-20</td></tr>
+          <tr><th scope="row"><code>2026d</code></th><td>2026-09-11</td><td>Northwest Territories</td><td>-06 all year</td></tr>
+          <tr><th scope="row"><code>2026e</code></th><td>2026-09-29</td><td>Manitoba</td><td>-05 all year</td></tr>
+          <tr><th scope="row"><code>2026f</code></th><td>2026-10-27</td><td>Cuba</td><td>No fall back on 2026-11-01</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how-title">
+    <div class="head" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2 id="how-title">Three steps</h2>
+    </div>
+    <ol class="steps" data-reveal>
+      <li><span class="num" aria-hidden="true">1</span><h3>Find</h3><p>Looks for runtimes on <code>PATH</code>, in <code>JAVA_HOME</code> and in the system zoneinfo directory.</p></li>
+      <li><span class="num" aria-hidden="true">2</span><h3>Ask</h3><p>Requests the UTC offset at instants where the old and the new rules differ.</p></li>
+      <li><span class="num" aria-hidden="true">3</span><h3>Compare</h3><p>Shows each wrong answer, the right one, and the tzdb release that has the fix.</p></li>
+    </ol>
+  </section>
+
+  <section class="wrap section" aria-labelledby="output-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Examples</p>
+      <h2 id="output-title">Real commands, real output</h2>
+    </div>
+    <div class="outputs">
+      <figure class="console block wide" data-reveal>
+        <figcaption>Zone files from tzdb 2025c, in the repository's test fixtures</figcaption>
+        <pre tabindex="0"><code>$ npx tzstale --target zoneinfo=zoneinfo-2025c
+<span class="r">STALE</span>    zoneinfo, tzdb 2025c  zoneinfo-2025c
+  Europe/Chisinau    2026-03-29 00:30Z  says +03:00, not +02:00  2026a  Moldova: EU switch times
+  Europe/Chisinau    2026-10-25 00:30Z  says +02:00, not +03:00  2026a  Moldova: EU switch times
+  America/Vancouver  2026-12-01 12:00Z  says -08:00, not -07:00  2026b  British Columbia: -07 all year
+  America/Edmonton   2026-12-01 12:00Z  says -07:00, not -06:00  2026c  Alberta: -06 all year
+  Africa/Casablanca  2026-12-01 12:00Z  says +01:00, not +00:00  2026c  Morocco: +00 all year
+  Africa/El_Aaiun    2026-12-01 12:00Z  says +01:00, not +00:00  2026c  Morocco: +00 all year
+  America/Inuvik     2026-12-01 12:00Z  says -07:00, not -06:00  2026d  Inuvik, NWT: -06 all year
+  America/Winnipeg   2026-12-01 12:00Z  says -06:00, not -05:00  2026e  Manitoba: -05 all year
+  America/Havana     2026-12-01 12:00Z  says -05:00, not -04:00  2026f  Cuba: no fall back in 2026
+  To fix: update the operating system's tzdata package
+
+1 runtime checked, 1 stale. Rule changes through tzdb 2026f, read 2026-12-28.</code></pre>
+      </figure>
+      <figure class="console block" data-reveal>
+        <figcaption>One finding with --json</figcaption>
+        <pre tabindex="0"><code>{
+  "zone": "America/Havana",
+  "at": "2026-12-01T12:00:00Z",
+  "expected": "-04:00",
+  "actual": "-05:00",
+  "release": "2026f",
+  "released": "2026-10-27",
+  "summary": "Cuba: no fall back in 2026"
+}</code></pre>
+      </figure>
+      <div class="card flags" data-reveal>
+        <h3>Flags</h3>
+        <dl>
+          <div><dt><code>--target &lt;kind[=value]&gt;</code></dt><dd>Check only this</dd></div>
+          <div><dt><code>--zone &lt;name&gt;</code></dt><dd>Check only this zone</dd></div>
+          <div><dt><code>--list</code></dt><dd>Print the table</dd></div>
+          <div><dt><code>--json</code></dt><dd>Print JSON</dd></div>
+        </dl>
+        <h3 class="gap">Exit codes</h3>
+        <dl class="codes">
+          <div><dt>0</dt><dd>Nothing stale</dd></div>
+          <div><dt>1</dt><dd>Stale data found</dd></div>
+          <div><dt>2</dt><dd>Usage error, or not checked</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="wrap section" aria-labelledby="install-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Use it</p>
+      <h2 id="install-title">Check what you run</h2>
+    </div>
+    <div class="tabs glass" data-tabs data-reveal>
+      <div class="panel" id="panel-machine">
+        <h3>This machine</h3>
+        <p>Checks everything it finds. No installation needed.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-machine">npx tzstale</code></pre>
+          <button type="button" class="copy" data-copy="snippet-machine" aria-label="Copy the command for this machine">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-zones">
+        <h3>Your zones</h3>
+        <p>Limit the verdict to the places you have users in.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-zones">npx tzstale --zone America/Vancouver --zone Africa/Casablanca</code></pre>
+          <button type="button" class="copy" data-copy="snippet-zones" aria-label="Copy the command for some zones">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-ci">
+        <h3>CI</h3>
+        <p>Name what you depend on. A missing runtime then fails the step.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-ci">- run: npx tzstale --target python --target java</code></pre>
+          <button type="button" class="copy" data-copy="snippet-ci" aria-label="Copy the workflow step">Copy</button>
+        </div>
+      </div>
+      <div class="panel" id="panel-container">
+        <h3>Container files</h3>
+        <p>For an image without Node.js, copy its zone files out first.</p>
+        <div class="console">
+          <pre tabindex="0"><code id="snippet-container">docker cp my-container:/usr/share/zoneinfo ./zoneinfo
+npx tzstale --target zoneinfo=./zoneinfo</code></pre>
+          <button type="button" class="copy" data-copy="snippet-container" aria-label="Copy the commands for a container">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <div class="head" data-reveal>
+      <p class="kicker">Demo</p>
+      <h2 id="demo-title">Watch it run</h2>
+    </div>
+    <div class="video ring" data-reveal>
+      <video controls muted playsinline preload="metadata" poster="poster.jpg?v=1" width="1920" height="1080">
+        <source src="demo.mp4?v=1" type="video/mp4">
+        <p>Your browser cannot play this video. <a href="demo.mp4?v=1">Download the demo (MP4)</a>.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap section narrow" aria-labelledby="faq-title">
+    <div class="head" data-reveal>
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Common questions</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details><summary>My Node.js is the newest one. Why is it stale?</summary><p>On 2026-12-28 the newest releases of Node.js 22, 24 and 26 carried tzdb 2026e. The change for Cuba came in 2026f. If you have no users in Cuba, use <code>--zone</code> for the zones you need.</p></details>
+      <details><summary>How do I fix a stale runtime?</summary><p>Update the runtime or the data it reads. The report says which: a newer Node.js or JDK, the system's tzdata package, the <code>tzdata</code> package for Python, or PostgreSQL. Restart services afterwards, because a running process may still hold the old rules.</p></details>
+      <details><summary>What happens after the next rule change?</summary><p>The table ends at tzdb 2026f. A later change is not detected until a new version of tzstale lists it. If a runtime reports newer data than the table and disagrees with it, tzstale says so and does not call it stale.</p></details>
+      <details><summary>Does it find old data inside my application?</summary><p>No. Libraries such as pytz, dateutil and chrono-tz bundle their own copy, and those are not checked.</p></details>
+      <details><summary>Does it send anything anywhere?</summary><p>No. The table is part of the package. The only connection it makes is the one <code>psql</code> opens to your PostgreSQL server.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="cta-title">
+    <div class="ring cta" data-reveal>
+      <div class="cta-inner">
+        <h2 id="cta-title">Ask before your users do.</h2>
+        <p>Found a rule change that is missing? Open an issue with a link to the IANA release notes.</p>
+        <div class="console compact">
+          <pre tabindex="0"><code id="cta-command">npx tzstale</code></pre>
+          <button type="button" class="copy" data-copy="cta-command" aria-label="Copy the command">Copy</button>
+        </div>
+        <p class="actions">
+          <a class="button primary magnetic" href="https://github.com/UjwalAKrishna/tzstale">View on GitHub</a>
+          <a class="button magnetic" href="https://github.com/UjwalAKrishna/tzstale/issues">Report an issue</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Released under the <a href="https://github.com/UjwalAKrishna/tzstale/blob/main/LICENSE">MIT licence</a>.</p>
+    <ul>
+      <li><a href="https://github.com/UjwalAKrishna/tzstale">GitHub</a></li>
+      <li><a href="https://www.npmjs.com/package/tzstale">npm</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/tzstale/issues">Issues</a></li>
+      <li><a href="https://github.com/UjwalAKrishna/tzstale#readme">Documentation</a></li>
+    </ul>
+  </div>
+</footer>
+<p id="status" class="visually-hidden" role="status"></p>
+</body>
+</html>

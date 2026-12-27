@@ -1,0 +1,97 @@
+{
+  "product": "tzstale",
+  "tagline": "Find the runtimes that still use old time zone rules.",
+  "install": "npx tzstale",
+  "url": "https://tzstale.pages.dev",
+  "accent": "#f5b14c",
+  "og": {
+    "command": "npx tzstale --target zoneinfo=zoneinfo-2025c --zone America/Vancouver ...",
+    "text": "\u001b[31mSTALE  \u001b[0m  zoneinfo, tzdb 2025c\u001b[2m  zoneinfo-2025c\u001b[0m\n  America/Vancouver  2026-12-01 12:00Z  says -08:00, not -07:00  2026b  British Columbia: -07 all year\n  Africa/Casablanca  2026-12-01 12:00Z  says +01:00, not +00:00  2026c  Morocco: +00 all year\n  America/Winnipeg   2026-12-01 12:00Z  says -06:00, not -05:00  2026e  Manitoba: -05 all year\n  America/Havana     2026-12-01 12:00Z  says -05:00, not -04:00  2026f  Cuba: no fall back in 2026\n  To fix: update the operating system's tzdata package\n\n1 runtime checked, 1 stale. Rule changes through tzdb 2026f, read 2026-12-28.\n"
+  },
+  "scenes": [
+    {
+      "title": "Ask every runtime",
+      "caption": "One machine, two answers. Java knows that Cuba did not change its clocks. This Node.js does not.",
+      "hold": 8000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx tzstale"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[31mSTALE  \u001b[0m  Node.js 26.13.1, tzdb 2026e\u001b[2m  C:\\Program Files\\nodejs\\node.exe\u001b[0m\n\u001b[2m  data: ICU 78.3\u001b[0m\n  America/Havana  2026-12-01 12:00Z  says -05:00, not -04:00  2026f  Cuba: no fall back in 2026\n  To fix: install a Node.js release with newer ICU data, or point NODE_ICU_DATA at newer data\n\u001b[32mok     \u001b[0m  Java 21.0.13.1, tzdb 2026f\u001b[2m  C:\\Program Files\\Eclipse Adoptium\\jre-21.0.13.10002-hotspot\\bin\\java.exe\u001b[0m\n\n2 runtimes checked, 1 stale. Rule changes through tzdb 2026f, read 2026-12-28.\n"
+        }
+      ]
+    },
+    {
+      "title": "See what old data gets wrong",
+      "caption": "Zone files from December 2025 miss six releases of rule changes.",
+      "hold": 9000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx tzstale --target zoneinfo=zoneinfo-2025c"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[31mSTALE  \u001b[0m  zoneinfo, tzdb 2025c\u001b[2m  zoneinfo-2025c\u001b[0m\n  Europe/Chisinau    2026-03-29 00:30Z  says +03:00, not +02:00  2026a  Moldova: EU switch times\n  Europe/Chisinau    2026-10-25 00:30Z  says +02:00, not +03:00  2026a  Moldova: EU switch times\n  America/Vancouver  2026-12-01 12:00Z  says -08:00, not -07:00  2026b  British Columbia: -07 all year\n  America/Edmonton   2026-12-01 12:00Z  says -07:00, not -06:00  2026c  Alberta: -06 all year\n  Africa/Casablanca  2026-12-01 12:00Z  says +01:00, not +00:00  2026c  Morocco: +00 all year\n  Africa/El_Aaiun    2026-12-01 12:00Z  says +01:00, not +00:00  2026c  Morocco: +00 all year\n  America/Inuvik     2026-12-01 12:00Z  says -07:00, not -06:00  2026d  Inuvik, NWT: -06 all year\n  America/Winnipeg   2026-12-01 12:00Z  says -06:00, not -05:00  2026e  Manitoba: -05 all year\n  America/Havana     2026-12-01 12:00Z  says -05:00, not -04:00  2026f  Cuba: no fall back in 2026\n  To fix: update the operating system's tzdata package\n\n1 runtime checked, 1 stale. Rule changes through tzdb 2026f, read 2026-12-28.\n"
+        }
+      ]
+    },
+    {
+      "title": "Check only your zones",
+      "caption": "Name the zones you depend on. The exit code is 0 when they are right.",
+      "hold": 5500,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx tzstale --zone America/Vancouver --zone America/Edmonton"
+        },
+        {
+          "type": "output",
+          "text": "\u001b[32mok     \u001b[0m  Node.js 26.13.1, tzdb 2026e\u001b[2m  C:\\Program Files\\nodejs\\node.exe\u001b[0m\n\u001b[32mok     \u001b[0m  Java 21.0.13.1, tzdb 2026f\u001b[2m  C:\\Program Files\\Eclipse Adoptium\\jre-21.0.13.10002-hotspot\\bin\\java.exe\u001b[0m\n\n2 runtimes checked, 0 stale. Rule changes through tzdb 2026f, read 2026-12-28.\n"
+        },
+        {
+          "type": "pause",
+          "ms": 800
+        },
+        {
+          "type": "command",
+          "text": "echo \"exit code $?\""
+        },
+        {
+          "type": "output",
+          "text": "exit code 0\n"
+        }
+      ]
+    },
+    {
+      "title": "Fail the build",
+      "caption": "Scripts can read the JSON report, and stale data exits with code 1.",
+      "hold": 5000,
+      "steps": [
+        {
+          "type": "command",
+          "text": "npx tzstale --target zoneinfo=zoneinfo-2025c --json | jq .summary"
+        },
+        {
+          "type": "output",
+          "text": "{\n  \"checked\": 1,\n  \"ok\": 0,\n  \"stale\": 1,\n  \"newer\": 0,\n  \"skipped\": 0\n}\n"
+        },
+        {
+          "type": "pause",
+          "ms": 800
+        },
+        {
+          "type": "command",
+          "text": "npx tzstale --target zoneinfo=zoneinfo-2025c > /dev/null; echo \"exit code $?\""
+        },
+        {
+          "type": "output",
+          "text": "exit code 1\n"
+        }
+      ]
+    }
+  ]
+}
