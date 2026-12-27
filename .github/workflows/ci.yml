@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  # The matrix is kept small: the repository is private and macOS minutes are billed at 10x.
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: 22 }
+          - { os: ubuntu-latest, node: 24 }
+          - { os: ubuntu-latest, node: 26 }
+          - { os: windows-latest, node: 24 }
+          - { os: macos-latest, node: 24 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # The tests ask real runtimes. An environment without zone data is covered by the fixtures.
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env:
+          TZSTALE_REQUIRE: python,java,jdk
+      - name: Check this runner with the built command
+        shell: bash
+        run: |
+          status=0
+          node dist/cli.js || status=$?
+          # Runner images age, so stale data is a normal answer here. A usage error is not.
+          test "$status" -le 1
+
+  postgres:
+    name: real PostgreSQL servers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      old:
+        image: postgres:16.4-bookworm
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["18900:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
+      current:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["18901:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
+    env:
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env:
+          TZSTALE_REQUIRE: psql,postgres
+          TZSTALE_TEST_POSTGRES: >-
+            {"old": "postgresql://postgres@127.0.0.1:18900/postgres",
+             "current": "postgresql://postgres@127.0.0.1:18901/postgres"}
+      - name: Find the server through psql's own settings
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "18900"
+          PGUSER: postgres
+        run: |
+          status=0
+          node dist/cli.js --target postgres || status=$?
+          test "$status" -eq 1
+
+  table:
+    name: expectation table against IANA sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Download the release notes and tzdata releases
+        run: |
+          mkdir "$RUNNER_TEMP/tzdata"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/NEWS" https://data.iana.org/time-zones/tzdb/NEWS
+          for version in 2024.2 2025.1 2025.2 2025.3 2026.1 2026.2 2026.3 2026.4 2026.5 2026.6; do
+            python3 -m pip install --quiet --no-deps --target "$RUNNER_TEMP/tzdata/$version" "tzdata==$version"
+          done
+      - run: node scripts/verify-table.ts "$RUNNER_TEMP/NEWS" "$RUNNER_TEMP/tzdata"
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Pack
+        run: |
+          mkdir "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+      - name: Install the tarball globally and run it
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/global" "$RUNNER_TEMP"/pack/tzstale-*.tgz
+          export PATH="$RUNNER_TEMP/global/bin:$PATH"
+          test "$(tzstale --version)" = "$(node -p 'require("./package.json").version')"
+          tzstale --target zoneinfo=test/fixtures/zoneinfo-2026f
