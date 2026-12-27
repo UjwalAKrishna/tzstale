@@ -27,7 +27,7 @@ test("exits 1 and explains stale data", () => {
   assert.match(stdout, /^STALE {4}zoneinfo, tzdb 2025c/);
   assert.match(
     stdout,
-    /America\/Havana +2026-12-01 12:00Z {2}says -05:00 {2}should be -04:00 {2}2026f: Cuba/,
+    /America\/Havana +2026-12-01 12:00Z {2}says -05:00, not -04:00 {2}2026f {2}Cuba/,
   );
   assert.match(stdout, /To fix: update the operating system's tzdata/);
   assert.match(stdout, /1 runtime checked, 1 stale\./);
@@ -72,7 +72,7 @@ test("--json has the same verdict and names the source", () => {
     actual: "-05:00",
     release: "2026f",
     released: "2026-10-27",
-    summary: "Cuba does not fall back on 2026-11-01 and stays on -04",
+    summary: "Cuba: no fall back in 2026",
   });
 });
 

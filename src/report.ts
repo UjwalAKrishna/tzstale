@@ -54,13 +54,13 @@ function table(rows: string[][], indent: string): string[] {
 }
 
 const STATUS = {
-  ok: ["green", "ok     "],
-  stale: ["red", "STALE  "],
-  newer: ["yellow", "newer  "],
+  ok: ["green", "ok"],
+  stale: ["red", "STALE"],
+  newer: ["yellow", "newer"],
   skipped: ["yellow", "skipped"],
 } as const;
 
-const INDENT = " ".repeat(9);
+const INDENT = "  ";
 
 function renderRuntime(runtime: RuntimeResult, paint: Paint): string[] {
   const [style, label] = STATUS[runtime.status];
@@ -70,7 +70,7 @@ function renderRuntime(runtime: RuntimeResult, paint: Paint): string[] {
     runtime.location ||
     (runtime.kind === "postgres" ? "default connection" : "");
   const lines = [
-    `${paint(style, label)}  ${printable(name + tzdb)}${location ? paint("dim", `  ${printable(location)}`) : ""}`,
+    `${paint(style, label.padEnd(7))}  ${printable(name + tzdb)}${location ? paint("dim", `  ${printable(location)}`) : ""}`,
   ];
   if (runtime.reason !== null) lines.push(INDENT + printable(runtime.reason));
   if (runtime.findings.length === 0) return lines;
@@ -83,9 +83,11 @@ function renderRuntime(runtime: RuntimeResult, paint: Paint): string[] {
       runtime.findings.map((finding) => [
         finding.zone,
         shortTime(finding.at),
-        finding.actual === null ? "zone missing" : `says ${finding.actual}`,
-        `should be ${finding.expected}`,
-        `${finding.release}: ${finding.summary}`,
+        finding.actual === null
+          ? `zone missing, not ${finding.expected}`
+          : `says ${finding.actual}, not ${finding.expected}`,
+        finding.release,
+        finding.summary,
       ]),
       INDENT,
     ),

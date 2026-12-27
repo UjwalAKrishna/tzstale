@@ -39,7 +39,7 @@ export const TABLE: Table = {
     {
       release: "2025a",
       released: "2025-01-15",
-      summary: "Paraguay stays on -03 all year",
+      summary: "Paraguay: -03 all year",
       quote:
         "Paraguay stopped changing its clocks after the spring-forward transition on 2024-10-06, so it is now permanently at -03.",
       probes: [
@@ -53,7 +53,7 @@ export const TABLE: Table = {
     {
       release: "2025b",
       released: "2025-03-22",
-      summary: "Chile's Aysén Region has its own zone and stays on -03",
+      summary: "Aysén, Chile: -03 all year",
       quote:
         "Chile's Aysén Region moves from -04/-03 to -03 year-round, joining Magallanes Region.",
       probes: [
@@ -67,7 +67,7 @@ export const TABLE: Table = {
     {
       release: "2026a",
       released: "2026-03-01",
-      summary: "Moldova changes its clocks one hour later, at EU times",
+      summary: "Moldova: EU switch times",
       quote:
         "Since 2022 Moldova has observed EU transition times, that is, it has sprung forward at 03:00, not 02:00, and has fallen back at 04:00, not 03:00.",
       probes: [
@@ -86,7 +86,7 @@ export const TABLE: Table = {
     {
       release: "2026b",
       released: "2026-04-22",
-      summary: "British Columbia stays on -07 all year",
+      summary: "British Columbia: -07 all year",
       quote:
         "British Columbia’s 2026-03-08 spring forward was its last foreseeable clock change, as it moved to permanent -07 thereafter.",
       probes: [
@@ -100,7 +100,7 @@ export const TABLE: Table = {
     {
       release: "2026c",
       released: "2026-07-08",
-      summary: "Alberta stays on -06 all year",
+      summary: "Alberta: -06 all year",
       quote:
         "Alberta’s 2026-03-08 spring forward was its last foreseeable clock change, as it moved to permanent -06 thereafter.",
       probes: [
@@ -114,7 +114,7 @@ export const TABLE: Table = {
     {
       release: "2026c",
       released: "2026-07-08",
-      summary: "Morocco and Western Sahara move to +00 all year",
+      summary: "Morocco: +00 all year",
       quote:
         "Morocco plans to move back to permanent UTC, without daylight saving time transitions, on 2026-09-20 at 02:00. This also affects Western Sahara.",
       probes: [
@@ -133,7 +133,7 @@ export const TABLE: Table = {
     {
       release: "2026d",
       released: "2026-09-11",
-      summary: "Canada's Northwest Territories stay on -06 all year",
+      summary: "Inuvik, NWT: -06 all year",
       quote:
         "Canada’s Northwest Territories will not fall back on 2026-11-01 and will stay on -06 year-round, matching Alberta’s recent change.",
       probes: [
@@ -147,7 +147,7 @@ export const TABLE: Table = {
     {
       release: "2026e",
       released: "2026-09-29",
-      summary: "Manitoba stays on -05 all year",
+      summary: "Manitoba: -05 all year",
       quote:
         "Manitoba’s 2026-03-08 spring forward was its last foreseeable clock change, as it moved to permanent -05 thereafter.",
       probes: [
@@ -161,7 +161,7 @@ export const TABLE: Table = {
     {
       release: "2026f",
       released: "2026-10-27",
-      summary: "Cuba does not fall back on 2026-11-01 and stays on -04",
+      summary: "Cuba: no fall back in 2026",
       quote:
         "Cuba will not fall back to -05 on 2026-11-01 and instead plans to maintain -04 through 2027-11-07.",
       probes: [
