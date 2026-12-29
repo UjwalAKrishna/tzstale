@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a change to tzstale
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        tzstale has a deliberately narrow scope, described in SPEC.md. Please check that the request fits it before opening an issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The behaviour you would like, including the command or flag if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

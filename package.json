@@ -1,0 +1,54 @@
+{
+  "name": "tzstale",
+  "version": "1.0.0",
+  "description": "Finds runtimes with stale time zone data (Node, Python, Java, system zoneinfo, PostgreSQL) by checking them against the 2025-2026 clock rule changes.",
+  "type": "module",
+  "bin": {
+    "tzstale": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UjwalAKrishna/tzstale.git"
+  },
+  "homepage": "https://tzstale.pages.dev",
+  "bugs": {
+    "url": "https://github.com/UjwalAKrishna/tzstale/issues"
+  },
+  "license": "MIT",
+  "author": "Ujwal A Krishna",
+  "keywords": [
+    "timezone",
+    "time-zone",
+    "tzdata",
+    "tzdb",
+    "iana",
+    "zoneinfo",
+    "icu",
+    "dst",
+    "daylight-saving-time",
+    "java",
+    "python",
+    "postgresql",
+    "cli",
+    "ci"
+  ],
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
